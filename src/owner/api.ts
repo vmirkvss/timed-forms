@@ -17,6 +17,8 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 function translate(msg: string): string {
   if (/Failed to fetch|NetworkError|network/i.test(msg)) return 'Нет соединения с сервером. Проверьте интернет.';
   if (/JWT|token/i.test(msg)) return 'Сессия истекла. Войдите снова.';
+  if (/permission denied/i.test(msg))
+    return 'Нет доступа к базе данных. Выполните в Supabase SQL Editor файлы из папки supabase/migrations (см. README).';
   return msg;
 }
 

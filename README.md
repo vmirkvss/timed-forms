@@ -55,7 +55,7 @@ CSV «страницы»: одна строка на пару «участник
 ### 1. Supabase
 
 1. Создайте проект на https://supabase.com.
-2. SQL Editor → вставьте содержимое `supabase/migrations/0001_init.sql` → Run.
+2. SQL Editor → по очереди вставьте и выполните (Run) все файлы из `supabase/migrations/` (`0001_init.sql`, затем `0002_grants.sql`).
 3. Authentication → URL Configuration → **Site URL**: `https://vmirkvss.github.io/timed-forms/`. Этот же адрес добавьте в Redirect URLs.
 4. Если не нужно подтверждение email при регистрации: Authentication → Providers → Email → выключить «Confirm email».
 
