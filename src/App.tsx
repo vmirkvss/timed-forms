@@ -12,9 +12,9 @@ export function App() {
     return (
       <main className="center-page">
         <div className="notice">
-          <h1>Не настроено подключение к базе</h1>
+          <h1>Database connection is not configured</h1>
           <p>
-            Укажите <code>VITE_SUPABASE_URL</code> и <code>VITE_SUPABASE_ANON_KEY</code> (см. README).
+            Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> (see README).
           </p>
         </div>
       </main>

@@ -108,13 +108,13 @@ export function Responses({ formId, responseId }: { formId: string; responseId?:
       <div className="page-head">
         <div>
           <a className="muted small back-link" href={`#/forms/${formId}/edit`}>
-            ← К форме
+            ← Back to form
           </a>
           <h1 className="h1">{form.title}</h1>
         </div>
         <div className="row gap-8 wrap">
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void load()} disabled={loading}>
-            {loading ? 'Обновление…' : 'Обновить'}
+            {loading ? 'Refreshing…' : 'Refresh'}
           </button>
         </div>
       </div>
@@ -123,19 +123,19 @@ export function Responses({ formId, responseId }: { formId: string; responseId?:
 
       <dl className="counts">
         <div>
-          <dt>Начали</dt>
+          <dt>Started</dt>
           <dd>{counts.total - counts.declined}</dd>
         </div>
         <div>
-          <dt>Завершили</dt>
+          <dt>Completed</dt>
           <dd>{counts.completed}</dd>
         </div>
         <div>
-          <dt>Не завершили</dt>
+          <dt>Not finished</dt>
           <dd>{counts.inProgress}</dd>
         </div>
         <div>
-          <dt>Отказались</dt>
+          <dt>Declined</dt>
           <dd>{counts.declined}</dd>
         </div>
       </dl>
@@ -143,29 +143,29 @@ export function Responses({ formId, responseId }: { formId: string; responseId?:
       <div className="toolbar">
         <div className="tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'summary'} className={'tab' + (tab === 'summary' ? ' is-on' : '')} onClick={() => setTab('summary')}>
-            Сводка
+            Summary
           </button>
           <button type="button" role="tab" aria-selected={tab === 'people'} className={'tab' + (tab === 'people' ? ' is-on' : '')} onClick={() => setTab('people')}>
-            Участники
+            Participants
           </button>
         </div>
-        <Toggle checked={onlyCompleted} onChange={setOnlyCompleted} label="Только завершившие" />
+        <Toggle checked={onlyCompleted} onChange={setOnlyCompleted} label="Completed only" />
         <span className="grow" />
         <div className="export">
-          <Toggle checked={excelRu} onChange={setExcelRu} label="Для Excel (русская локаль)" />
+          <Toggle checked={excelRu} onChange={setExcelRu} label="For Excel (comma decimals)" />
           <button type="button" className="btn btn-secondary btn-sm" disabled={visible.length === 0} onClick={() => exportCsv('wide')}>
-            CSV: участники
+            CSV: participants
           </button>
           <button type="button" className="btn btn-secondary btn-sm" disabled={visible.length === 0} onClick={() => exportCsv('long')}>
-            CSV: страницы
+            CSV: pages
           </button>
         </div>
       </div>
 
       {visible.length === 0 ? (
         <div className="empty">
-          <p>{onlyCompleted ? 'Завершённых прохождений пока нет.' : 'Ответов пока нет.'}</p>
-          {!form.published && <p className="muted">Форма не опубликована: участники не смогут её открыть.</p>}
+          <p>{onlyCompleted ? 'No completed responses yet.' : 'No responses yet.'}</p>
+          {!form.published && <p className="muted">The form is not published: participants cannot open it.</p>}
         </div>
       ) : tab === 'summary' ? (
         <Summary form={form} keys={keys} summaries={summaries} responses={visible} />
@@ -196,20 +196,20 @@ function Summary({
     <div className="stack-xl">
       {groups.length > 0 && (
         <section>
-          <h2 className="h2">Сравнение групп</h2>
+          <h2 className="h2">Group comparison</h2>
           <p className="muted small">
-            Время на одного участника: сумма страниц группы. Точность: доля правильных ответов участника в группе.
+            Time per participant: sum of the group’s pages. Accuracy: share of the participant’s correct answers in the group.
           </p>
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Группа</th>
-                  <th className="num">Чтение, среднее</th>
-                  <th className="num">Чтение, медиана</th>
-                  <th className="num">Ответы, среднее</th>
-                  <th className="num">Ответы, медиана</th>
-                  <th className="num">Точность, среднее</th>
+                  <th>Group</th>
+                  <th className="num">Reading, mean</th>
+                  <th className="num">Reading, median</th>
+                  <th className="num">Answering, mean</th>
+                  <th className="num">Answering, median</th>
+                  <th className="num">Accuracy, mean</th>
                   <th className="num">n</th>
                 </tr>
               </thead>
@@ -233,19 +233,19 @@ function Summary({
 
       {timedPages.length > 0 && (
         <section>
-          <h2 className="h2">Время по страницам</h2>
+          <h2 className="h2">Time per page</h2>
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Страница</th>
+                  <th>Page</th>
                   <th className="num">n</th>
-                  <th className="num">Среднее</th>
-                  <th className="num">Медиана</th>
-                  <th className="num">Ст. откл.</th>
-                  <th className="num">Мин</th>
-                  <th className="num">Макс</th>
-                  <th>Распределение</th>
+                  <th className="num">Mean</th>
+                  <th className="num">Median</th>
+                  <th className="num">SD</th>
+                  <th className="num">Min</th>
+                  <th className="num">Max</th>
+                  <th>Distribution</th>
                 </tr>
               </thead>
               <tbody>
@@ -277,7 +277,7 @@ function Summary({
       )}
 
       <section>
-        <h2 className="h2">Вопросы</h2>
+        <h2 className="h2">Questions</h2>
         <div className="stack-lg">
           {qstats.map((q) => (
             <QuestionCard key={q.block.id} q={q} responses={responses} />
@@ -296,19 +296,19 @@ function QuestionCard({ q, responses }: { q: QuestionStats; responses: ResponseR
       <header className="q-card-head">
         <div>
           <div className="muted small">
-            Стр. {q.pageIndex + 1} · {q.page.label}
+            Page {q.pageIndex + 1} · {q.page.label}
           </div>
-          <h3 className="h3">{q.block.title || 'Без текста'}</h3>
+          <h3 className="h3">{q.block.title || 'No text'}</h3>
         </div>
         <div className="q-card-score">
           {q.correctRate !== null && (
             <>
               <strong>{formatPercent(q.correctRate)}</strong>
-              <span className="muted small">правильно</span>
+              <span className="muted small">correct</span>
             </>
           )}
           <span className="muted small">
-            {q.answered} {plural(q.answered, 'ответ', 'ответа', 'ответов')}
+            {q.answered} {plural(q.answered, 'answer', 'answers', 'answers')}
           </span>
         </div>
       </header>
@@ -318,7 +318,7 @@ function QuestionCard({ q, responses }: { q: QuestionStats; responses: ResponseR
             <li key={c.id} className={c.correct ? 'is-correct' : ''}>
               <span className="dist-label">
                 {c.label}
-                {c.correct && <span className="tag tag-success ml-8">верный</span>}
+                {c.correct && <span className="tag tag-success ml-8">correct</span>}
               </span>
               <ShareBar share={c.count / total} correct={c.correct} />
               <span className="dist-num num">
@@ -357,11 +357,11 @@ function TextAnswers({
     })
     .map((t) => t.trim())
     .filter(Boolean);
-  if (texts.length === 0) return other ? null : <p className="muted small">Нет ответов.</p>;
+  if (texts.length === 0) return other ? null : <p className="muted small">No answers.</p>;
   const shown = all ? texts : texts.slice(0, 8);
   return (
     <div className="text-answers">
-      {other && <div className="muted small">Ответы в поле «Другое»:</div>}
+      {other && <div className="muted small">Answers in the “Other” field:</div>}
       <ul>
         {shown.map((t, i) => (
           <li key={i}>{t}</li>
@@ -369,7 +369,7 @@ function TextAnswers({
       </ul>
       {!all && texts.length > shown.length && (
         <button type="button" className="link small" onClick={onAll}>
-          Показать все ({texts.length})
+          Show all ({texts.length})
         </button>
       )}
     </div>
@@ -377,9 +377,9 @@ function TextAnswers({
 }
 
 function statusText(r: ResponseRow): string {
-  if (r.status === 'completed') return 'Завершено';
-  if (r.status === 'declined') return 'Отказ от участия';
-  return `Не завершено · стр. ${r.last_page + 1}`;
+  if (r.status === 'completed') return 'Completed';
+  if (r.status === 'declined') return 'Declined';
+  return `Not finished · page ${r.last_page + 1}`;
 }
 
 function People({ form, summaries }: { form: FormRow; summaries: ResponseSummary[] }) {
@@ -391,16 +391,16 @@ function People({ form, summaries }: { form: FormRow; summaries: ResponseSummary
         <thead>
           <tr>
             <th className="num">№</th>
-            <th>Код</th>
-            <th>Дата</th>
-            <th>Статус</th>
+            <th>Code</th>
+            <th>Date</th>
+            <th>Status</th>
             {timed.map(({ p, i }) => (
               <th key={p.id} className="num" title={p.label}>
                 {i + 1}. {p.label.length > 22 ? p.label.slice(0, 20) + '…' : p.label}
               </th>
             ))}
-            <th className="num">Баллы</th>
-            <th>Заметки</th>
+            <th className="num">Score</th>
+            <th>Notes</th>
           </tr>
         </thead>
         <tbody>
@@ -429,8 +429,8 @@ function People({ form, summaries }: { form: FormRow; summaries: ResponseSummary
                 ))}
                 <td className="num">{s.graded ? `${s.correct} / ${s.graded}` : '—'}</td>
                 <td className="small">
-                  {hidden && <span className="tag tag-warn">уходил с вкладки</span>}
-                  {reloads && <span className="tag tag-warn ml-4">перезагрузка</span>}
+                  {hidden && <span className="tag tag-warn">left the tab</span>}
+                  {reloads && <span className="tag tag-warn ml-4">reloaded</span>}
                 </td>
               </tr>
             );
@@ -458,9 +458,9 @@ function ParticipantDetail({
     return (
       <main className="container">
         <a className="muted small back-link" href={back}>
-          ← Все ответы
+          ← All responses
         </a>
-        <ErrorBox message="Ответ не найден. Возможно, он удалён." />
+        <ErrorBox message="Response not found. It may have been deleted." />
       </main>
     );
   }
@@ -468,17 +468,17 @@ function ParticipantDetail({
   return (
     <main className="container">
       <a className="muted small back-link" href={back}>
-        ← Все ответы
+        ← All responses
       </a>
       <div className="page-head">
         <div>
           <h1 className="h1 mono">{response.participant_code}</h1>
           <p className="muted">
-            {statusText(response)} · начало {formatDate(response.created_at)} · обновлено {formatDate(response.updated_at)}
+            {statusText(response)} · started {formatDate(response.created_at)} · updated {formatDate(response.updated_at)}
             {s.graded > 0 && (
               <>
                 {' '}
-                · баллы <strong className="text-strong">{s.correct} / {s.graded}</strong>
+                · score <strong className="text-strong">{s.correct} / {s.graded}</strong>
               </>
             )}
           </p>
@@ -488,9 +488,9 @@ function ParticipantDetail({
           className="btn btn-ghost btn-sm text-danger"
           onClick={() =>
             confirm({
-              title: 'Удалить ответ?',
-              text: `Ответ участника ${response.participant_code} будет удалён без возможности восстановления. Это удобно для тестовых прохождений.`,
-              action: 'Удалить',
+              title: 'Delete response?',
+              text: `The response of participant ${response.participant_code} will be permanently deleted. Useful for test runs.`,
+              action: 'Delete',
               danger: true,
               run: async () => {
                 await deleteResponse(response.id);
@@ -499,7 +499,7 @@ function ParticipantDetail({
             })
           }
         >
-          Удалить ответ
+          Delete response
         </button>
       </div>
 
@@ -518,9 +518,9 @@ function ParticipantDetail({
                 {pr.page.timed && (
                   <div className="timing">
                     <strong className="num">{t ? formatSeconds(t.durationMs, 2) : '—'}</strong>
-                    {t && t.hiddenMs > 0 && <span className="tag tag-warn">вкладка скрыта {formatSeconds(t.hiddenMs)}</span>}
-                    {t && t.reloads > 0 && <span className="tag tag-warn">перезагрузок: {t.reloads}</span>}
-                    {t && t.visits > 1 && <span className="tag">заходов: {t.visits}</span>}
+                    {t && t.hiddenMs > 0 && <span className="tag tag-warn">tab hidden {formatSeconds(t.hiddenMs)}</span>}
+                    {t && t.reloads > 0 && <span className="tag tag-warn">reloads: {t.reloads}</span>}
+                    {t && t.visits > 1 && <span className="tag">visits: {t.visits}</span>}
                   </div>
                 )}
               </header>
@@ -538,10 +538,10 @@ function ParticipantDetail({
                       <li key={b.id} className={g === true ? 'is-correct' : g === false ? 'is-wrong' : ''}>
                         <div className="answer-q">{b.title}</div>
                         <div className="answer-a">
-                          {g !== null && <span className="mark" aria-label={g ? 'верно' : 'неверно'}>{g ? '✓' : '✗'}</span>}
-                          {text || <span className="muted">нет ответа</span>}
+                          {g !== null && <span className="mark" aria-label={g ? 'correct' : 'wrong'}>{g ? '✓' : '✗'}</span>}
+                          {text || <span className="muted">no answer</span>}
                         </div>
-                        {right && <div className="muted small">Верный ответ: {right}</div>}
+                        {right && <div className="muted small">Correct answer: {right}</div>}
                       </li>
                     );
                   })}

@@ -23,10 +23,10 @@ describe('parseFormText on the research questionnaire', () => {
   });
 
   it('assigns groups for comparison', () => {
-    expect(pages[3].group).toBe('Чтение вслух');
-    expect(pages[5].group).toBe('Чтение вслух');
-    expect(pages[7].group).toBe('Чтение про себя');
-    expect(pages[9].group).toBe('Чтение про себя');
+    expect(pages[3].group).toBe('Reading aloud');
+    expect(pages[5].group).toBe('Reading aloud');
+    expect(pages[7].group).toBe('Silent reading');
+    expect(pages[9].group).toBe('Silent reading');
   });
 
   it('hides service labels from participants', () => {

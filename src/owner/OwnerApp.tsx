@@ -68,11 +68,11 @@ export default function OwnerApp({ path }: { path: string }) {
           Timed Forms
         </a>
         <div className="topbar-right">
-          <button type="button" className="btn btn-ghost btn-sm topbar-email" onClick={() => setAccountOpen(true)} title="Аккаунт">
+          <button type="button" className="btn btn-ghost btn-sm topbar-email" onClick={() => setAccountOpen(true)} title="Account">
             {email}
           </button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void supabase.auth.signOut()}>
-            Выйти
+            Sign out
           </button>
         </div>
       </header>
@@ -112,11 +112,11 @@ function AccountDialog({ open, onClose, email }: { open: boolean; onClose: () =>
   };
 
   return (
-    <Modal open={open} onClose={close} title="Аккаунт">
+    <Modal open={open} onClose={close} title="Account">
       <form className="stack" onSubmit={submit}>
         <p className="muted small">{email}</p>
         <label className="field">
-          <span className="field-label">Новый пароль</span>
+          <span className="field-label">New password</span>
           <input
             className="input"
             type="password"
@@ -128,13 +128,13 @@ function AccountDialog({ open, onClose, email }: { open: boolean; onClose: () =>
           />
         </label>
         {error && <p className="form-error">{error}</p>}
-        {done && <p className="form-info">Пароль изменён.</p>}
+        {done && <p className="form-info">Password changed.</p>}
         <div className="row gap-8">
           <button className="btn btn-primary" type="submit" disabled={busy}>
-            Сменить пароль
+            Change password
           </button>
           <button className="btn btn-secondary" type="button" onClick={close}>
-            Закрыть
+            Close
           </button>
         </div>
       </form>

@@ -183,15 +183,15 @@ function isHeadingLike(line: string): boolean {
 
 function groupFromLabel(label: string): string {
   const l = label.toLowerCase();
-  if (/out\s?loud|aloud|вслух/.test(l)) return 'Чтение вслух';
-  if (/silent|про себя/.test(l)) return 'Чтение про себя';
+  if (/out\s?loud|aloud|вслух/.test(l)) return 'Reading aloud';
+  if (/silent|про себя/.test(l)) return 'Silent reading';
   return '';
 }
 
 function autoLabel(blocks: Block[], timed: boolean, hasQuestions: boolean, group: string, idx: number): string {
   const suffix = group ? ` (${group.toLowerCase()})` : '';
-  if (timed && hasQuestions) return `Вопросы${suffix}`;
-  if (timed) return `Текст${suffix}`;
+  if (timed && hasQuestions) return `Questions${suffix}`;
+  if (timed) return `Text${suffix}`;
   const heading = blocks.find((b) => b.type === 'heading');
   if (heading && heading.type === 'heading') return heading.text.slice(0, 60);
   const first = blocks[0];
@@ -199,7 +199,7 @@ function autoLabel(blocks: Block[], timed: boolean, hasQuestions: boolean, group
     const s = first.text.split('\n')[0];
     return s.length > 48 ? s.slice(0, 45).trimEnd() + '…' : s;
   }
-  return `Страница ${idx + 1}`;
+  return `Page ${idx + 1}`;
 }
 
 /**

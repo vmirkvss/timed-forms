@@ -15,14 +15,14 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 }
 
 function translate(msg: string): string {
-  if (/Failed to fetch|NetworkError|network/i.test(msg)) return 'Нет соединения с сервером. Проверьте интернет.';
-  if (/JWT|token/i.test(msg)) return 'Сессия истекла. Войдите снова.';
+  if (/Failed to fetch|NetworkError|network/i.test(msg)) return 'No connection to the server. Check your internet connection.';
+  if (/JWT|token/i.test(msg)) return 'Your session has expired. Please sign in again.';
   if (/form_members|form_access|schema cache/i.test(msg))
-    return 'В базе нет таблиц для совместного доступа. Выполните в Supabase SQL Editor файл supabase/migrations/0003_sharing.sql.';
-  if (/duplicate key|already exists/i.test(msg)) return 'У этого человека уже есть доступ.';
-  if (/forbidden|row-level security/i.test(msg)) return 'Недостаточно прав для этого действия.';
+    return 'Sharing tables are missing in the database. Run supabase/migrations/0003_sharing.sql in the Supabase SQL Editor.';
+  if (/duplicate key|already exists/i.test(msg)) return 'This person already has access.';
+  if (/forbidden|row-level security/i.test(msg)) return 'You do not have permission to do this.';
   if (/permission denied/i.test(msg))
-    return 'Нет доступа к базе данных. Выполните в Supabase SQL Editor файлы из папки supabase/migrations (см. README).';
+    return 'No access to the database. Run the files from supabase/migrations in the Supabase SQL Editor (see README).';
   return msg;
 }
 
@@ -54,7 +54,7 @@ export async function createForm(title: string, content: FormContent, keys: Answ
 
 export async function getForm(id: string): Promise<{ form: FormRow; keys: AnswerKeys }> {
   const form = check(await supabase.from('forms').select('*').eq('id', id).maybeSingle()) as FormRow | null;
-  if (!form) throw new ApiError('Форма не найдена или у вас нет к ней доступа.');
+  if (!form) throw new ApiError('Form not found, or you do not have access to it.');
   const k = check(await supabase.from('form_keys').select('keys').eq('form_id', id).maybeSingle()) as {
     keys: AnswerKeys;
   } | null;
@@ -76,7 +76,7 @@ export async function deleteForm(id: string): Promise<void> {
 
 export async function duplicateForm(id: string): Promise<string> {
   const { form, keys } = await getForm(id);
-  return createForm(`${form.title} (копия)`, form.content, keys);
+  return createForm(`${form.title} (copy)`, form.content, keys);
 }
 
 export async function listResponses(formId: string): Promise<ResponseRow[]> {
@@ -131,5 +131,5 @@ export async function removeMember(formId: string, email: string): Promise<void>
 
 export async function changePassword(password: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) throw new ApiError(/should be/i.test(error.message) ? 'Пароль слишком короткий: минимум 6 символов.' : /different/i.test(error.message) ? 'Новый пароль должен отличаться от старого.' : translate(error.message));
+  if (error) throw new ApiError(/should be/i.test(error.message) ? 'Password is too short: at least 6 characters.' : /different/i.test(error.message) ? 'The new password must be different from the old one.' : translate(error.message));
 }

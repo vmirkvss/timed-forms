@@ -10,13 +10,13 @@ function inviteText(title: string, formId: string, email: string): string {
   const site = appUrl('/');
   const form = appUrl(`/forms/${formId}/edit`);
   return [
-    `Вам открыт доступ к форме «${title}» в Timed Forms: можно редактировать её, публиковать и смотреть ответы и статистику.`,
+    `You now have access to the form “${title}” in Timed Forms: you can edit it, publish it and see responses and statistics.`,
     '',
-    `1. Откройте ${site}`,
-    `2. Войдите или зарегистрируйтесь с адресом ${email} и подтвердите email по ссылке из письма.`,
-    '3. Форма появится в разделе «Мои формы».',
+    `1. Open ${site}`,
+    `2. Sign in or create an account with ${email} and confirm the email using the link we send you.`,
+    '3. The form will appear under “My forms”.',
     '',
-    `Прямая ссылка на форму: ${form}`,
+    `Direct link to the form: ${form}`,
   ].join('\n');
 }
 
@@ -58,15 +58,15 @@ export function ShareDialog({
     const value = email.trim().toLowerCase();
     setError('');
     if (!EMAIL_RE.test(value)) {
-      setError('Проверьте адрес email.');
+      setError('Check the email address.');
       return;
     }
     if (value === me.email.toLowerCase() || value === access?.owner_email) {
-      setError('У этого человека уже есть полный доступ.');
+      setError('This person already has full access.');
       return;
     }
     if (access?.members.some((m) => m.email === value)) {
-      setError('У этого человека уже есть доступ.');
+      setError('This person already has access.');
       return;
     }
     setBusy(true);
@@ -102,24 +102,24 @@ export function ShareDialog({
 
   const text = lastAdded ? inviteText(title, formId, lastAdded) : '';
   const mailto = lastAdded
-    ? `mailto:${encodeURIComponent(lastAdded)}?subject=${encodeURIComponent(`Доступ к форме «${title}»`)}&body=${encodeURIComponent(text)}`
+    ? `mailto:${encodeURIComponent(lastAdded)}?subject=${encodeURIComponent(`Access to the form “${title}”`)}&body=${encodeURIComponent(text)}`
     : '';
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Совместный доступ"
+      title="Share access"
       footer={
         <button type="button" className="btn btn-secondary" onClick={onClose}>
-          Готово
+          Done
         </button>
       }
     >
       <div className="stack-lg">
         <p className="muted small">
-          Человек с доступом может всё то же, что и владелец: менять форму, публиковать её, смотреть и удалять ответы,
-          выгружать CSV и давать доступ другим. Удалить саму форму может только владелец.
+          People with access can do everything the owner can: edit and publish the form, view and delete responses,
+          export CSV and share it with others. Only the owner can delete the form itself.
         </p>
 
         <form className="share-add" onSubmit={add}>
@@ -136,7 +136,7 @@ export function ShareDialog({
             />
           </label>
           <button className="btn btn-primary" type="submit" disabled={busy || !email.trim()}>
-            Дать доступ
+            Give access
           </button>
         </form>
 
@@ -149,12 +149,12 @@ export function ShareDialog({
         {lastAdded && (
           <div className="share-invite" role="status">
             <p>
-              Доступ для <strong>{lastAdded}</strong> добавлен. Сайт сам писем не отправляет, поэтому сообщите человеку
-              о доступе:
+              Access for <strong>{lastAdded}</strong> added. The site does not send emails itself, so let the person
+              know:
             </p>
             <div className="row gap-8 wrap">
               <a className="btn btn-primary btn-sm" href={mailto}>
-                Написать письмо
+                Write an email
               </a>
               <button
                 type="button"
@@ -164,30 +164,30 @@ export function ShareDialog({
                   setTimeout(() => setCopied(false), 1600);
                 }}
               >
-                {copied ? 'Скопировано' : 'Скопировать приглашение'}
+                {copied ? 'Copied' : 'Copy invitation'}
               </button>
             </div>
           </div>
         )}
 
         <div>
-          <div className="field-label">У кого есть доступ</div>
-          {!access && !error && <p className="muted small">Загрузка…</p>}
+          <div className="field-label">People with access</div>
+          {!access && !error && <p className="muted small">Loading…</p>}
           {access && (
             <ul className="people">
               <li>
                 <span className="people-email">{access.owner_email ?? '—'}</span>
-                <span className="muted small">владелец{access.owner_email === me.email.toLowerCase() ? ' (вы)' : ''}</span>
+                <span className="muted small">owner{access.owner_email === me.email.toLowerCase() ? ' (you)' : ''}</span>
               </li>
               {access.members.map((m) => (
                 <li key={m.email}>
                   <span className="people-email">{m.email}</span>
                   <span className="muted small">
                     {m.email === me.email.toLowerCase()
-                      ? 'полный доступ (вы)'
+                      ? 'full access (you)'
                       : m.registered
-                        ? 'полный доступ'
-                        : 'ждёт регистрации на сайте'}
+                        ? 'full access'
+                        : 'has not signed up yet'}
                   </span>
                   <button
                     type="button"
@@ -195,7 +195,7 @@ export function ShareDialog({
                     disabled={busy}
                     onClick={() => void remove(m.email)}
                   >
-                    {m.email === me.email.toLowerCase() ? 'Выйти из доступа' : 'Убрать'}
+                    {m.email === me.email.toLowerCase() ? 'Leave' : 'Remove'}
                   </button>
                 </li>
               ))}

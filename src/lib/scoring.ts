@@ -34,7 +34,7 @@ export function answerToText(block: QuestionBlock, answer: AnswerValue | undefin
   if (!isChoice(block)) return answer.text ?? '';
   const labels = (answer.choice ?? []).map((id) => {
     if (id === OTHER_ID) return `${block.otherLabel ?? 'Other'}: ${answer.other ?? ''}`.trim();
-    return block.options.find((o) => o.id === id)?.label ?? '(удалённый вариант)';
+    return block.options.find((o) => o.id === id)?.label ?? '(deleted option)';
   });
   return labels.join('; ');
 }
@@ -180,10 +180,10 @@ export function questionStats(content: FormContent, keys: AnswerKeys, responses:
 export function formatSeconds(ms: number | null | undefined, digits = 1): string {
   if (ms === null || ms === undefined || !Number.isFinite(ms)) return '—';
   const s = ms / 1000;
-  if (s < 60) return `${s.toFixed(digits)} с`;
+  if (s < 60) return `${s.toFixed(digits)} s`;
   const m = Math.floor(s / 60);
   const rest = s - m * 60;
-  return `${m} мин ${rest.toFixed(0).padStart(2, '0')} с`;
+  return `${m} min ${rest.toFixed(0).padStart(2, '0')} s`;
 }
 
 export function formatPercent(x: number | null | undefined): string {

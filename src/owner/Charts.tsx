@@ -20,7 +20,7 @@ export function MiniHistogram({ values, width = 140, height = 32 }: { values: nu
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label={`Распределение: от ${(min / 1000).toFixed(1)} до ${(max / 1000).toFixed(1)} с`}
+      aria-label={`Distribution: ${(min / 1000).toFixed(1)} to ${(max / 1000).toFixed(1)} s`}
     >
       <line x1="0" x2={width} y1={height - 0.5} y2={height - 0.5} className="axis" />
       {counts.map((c, i) => {

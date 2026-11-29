@@ -74,7 +74,7 @@ export function useConfirm(): [(r: ConfirmRequest) => void, ReactNode] {
       footer={
         <>
           <button type="button" className="btn btn-secondary" onClick={close} disabled={busy}>
-            Отмена
+            Cancel
           </button>
           <button
             type="button"
@@ -94,7 +94,7 @@ export function useConfirm(): [(r: ConfirmRequest) => void, ReactNode] {
               }
             }}
           >
-            {busy ? 'Подождите…' : req?.action}
+            {busy ? 'Please wait…' : req?.action}
           </button>
         </>
       }
@@ -133,7 +133,7 @@ export function Toggle({
 
 export function formatDate(iso: string): string {
   const d = new Date(iso);
-  return d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
@@ -142,7 +142,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
       <p>{message}</p>
       {onRetry && (
         <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
-          Повторить
+          Retry
         </button>
       )}
     </div>

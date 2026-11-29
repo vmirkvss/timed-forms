@@ -35,7 +35,7 @@ export function Dashboard() {
     }
   };
 
-  const createBlank = () => run(() => createForm('Новая форма', defaultContent('en')));
+  const createBlank = () => run(() => createForm('New form', defaultContent('en')));
   const createTemplate = () =>
     run(async () => {
       const { buildReadingStudy } = await import('../templates/readingStudy');
@@ -46,13 +46,13 @@ export function Dashboard() {
   return (
     <main className="container">
       <div className="page-head">
-        <h1 className="h1">Мои формы</h1>
+        <h1 className="h1">My forms</h1>
         <div className="row gap-8">
           <button type="button" className="btn btn-secondary" onClick={() => setImportOpen(true)} disabled={busy}>
-            Импорт из текста
+            Import from text
           </button>
           <button type="button" className="btn btn-primary" onClick={createBlank} disabled={busy}>
-            Новая форма
+            New form
           </button>
         </div>
       </div>
@@ -63,17 +63,17 @@ export function Dashboard() {
 
       {forms && forms.length === 0 && (
         <div className="empty">
-          <p>Форм пока нет.</p>
+          <p>No forms yet.</p>
           <p className="muted">
-            Создайте пустую форму или начните с готового опросника исследования режима чтения: 10 страниц, таймер на
-            текстах и вопросах уже настроен.
+            Create an empty form or start from the ready-made reading mode study questionnaire: 10 pages, with timers
+            already set on the texts and questions.
           </p>
           <div className="row gap-8 wrap">
             <button type="button" className="btn btn-primary" onClick={createTemplate} disabled={busy}>
-              Создать из опросника исследования
+              Create from the study questionnaire
             </button>
             <button type="button" className="btn btn-secondary" onClick={createBlank} disabled={busy}>
-              Пустая форма
+              Empty form
             </button>
           </div>
         </div>
@@ -85,18 +85,18 @@ export function Dashboard() {
             {forms.map((f) => (
               <li key={f.id} className="form-row">
                 <a className="form-row-main" href={`#/forms/${f.id}/edit`}>
-                  <span className="form-row-title">{f.title || 'Без названия'}</span>
+                  <span className="form-row-title">{f.title || 'Untitled'}</span>
                   <span className="form-row-meta">
                     <span className={'chip ' + (f.published ? 'chip-on' : '')}>
-                      {f.published ? 'Принимает ответы' : 'Черновик'}
+                      {f.published ? 'Accepting responses' : 'Draft'}
                     </span>
-                    {f.owner_id !== me.id && <span className="chip">Совместный доступ</span>}
-                    <span className="muted small">Изменена {formatDate(f.updated_at)}</span>
+                    {f.owner_id !== me.id && <span className="chip">Shared with you</span>}
+                    <span className="muted small">Edited {formatDate(f.updated_at)}</span>
                   </span>
                 </a>
                 <a className="form-row-count" href={`#/forms/${f.id}/responses`}>
                   <strong>{f.responses}</strong>
-                  <span className="muted small">{plural(f.responses, 'ответ', 'ответа', 'ответов')}</span>
+                  <span className="muted small">{plural(f.responses, 'response', 'responses', 'responses')}</span>
                 </a>
                 <div className="form-row-actions">
                   <button
@@ -105,7 +105,7 @@ export function Dashboard() {
                     disabled={busy}
                     onClick={() => run(() => duplicateForm(f.id))}
                   >
-                    Копия
+                    Copy
                   </button>
                   {f.owner_id === me.id && (
                   <button
@@ -113,9 +113,9 @@ export function Dashboard() {
                     className="btn btn-ghost btn-sm text-danger"
                     onClick={() =>
                       confirm({
-                        title: 'Удалить форму?',
-                        text: `«${f.title}» и все ${f.responses} ${plural(f.responses, 'ответ', 'ответа', 'ответов')} будут удалены без возможности восстановления.`,
-                        action: 'Удалить',
+                        title: 'Delete form?',
+                        text: `“${f.title}” and all ${f.responses} ${plural(f.responses, 'response', 'responses', 'responses')} will be permanently deleted.`,
+                        action: 'Delete',
                         danger: true,
                         run: async () => {
                           await deleteForm(f.id);
@@ -124,7 +124,7 @@ export function Dashboard() {
                       })
                     }
                   >
-                    Удалить
+                    Delete
                   </button>
                   )}
                 </div>
@@ -133,7 +133,7 @@ export function Dashboard() {
           </ul>
           <p className="muted small mt-16">
             <button type="button" className="link" onClick={createTemplate} disabled={busy}>
-              Создать ещё одну форму из опросника исследования режима чтения
+              Create another form from the reading mode study questionnaire
             </button>
           </p>
         </>
@@ -171,36 +171,36 @@ function ImportDialog({
     <Modal
       open={open}
       wide
-      title="Импорт из текста"
+      title="Import from text"
       onClose={onClose}
       footer={
         <>
           <span className="muted small grow">
             {parsed
-              ? `Страниц: ${parsed.content.pages.length}, вопросов: ${parsed.questionCount}, с таймером: ${parsed.content.pages.filter((p) => p.timed).length}`
+              ? `Pages: ${parsed.content.pages.length}, questions: ${parsed.questionCount}, timed: ${parsed.content.pages.filter((p) => p.timed).length}`
               : ''}
           </span>
           <button type="button" className="btn btn-secondary" onClick={onClose}>
-            Отмена
+            Cancel
           </button>
           <button
             type="button"
             className="btn btn-primary"
             disabled={!parsed}
-            onClick={() => onCreate(title.trim() || 'Импортированная форма', text)}
+            onClick={() => onCreate(title.trim() || 'Imported form', text)}
           >
-            Создать черновик
+            Create draft
           </button>
         </>
       }
     >
       <div className="stack">
         <label className="field">
-          <span className="field-label">Название формы</span>
+          <span className="field-label">Form title</span>
           <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
         <label className="field">
-          <span className="field-label">Текст опросника</span>
+          <span className="field-label">Questionnaire text</span>
           <textarea
             className="input textarea mono-sm"
             rows={12}
@@ -219,32 +219,28 @@ function ImportDialog({
           />
         </label>
         <div className="help">
-          <p>Можно вставить текст прямо из Google Docs. Правила разметки:</p>
+          <p>You can paste text straight from Google Docs. Markup rules:</p>
           <ul>
             <li>
-              строка <code>СЛЕД СТР</code> начинает новую страницу; всё до строки <code>ОТСЮДА НАЧИНАТЬ</code>{' '}
-              пропускается;
+              a line <code>СЛЕД СТР</code> or <code>---</code> starts a new page; everything before a line{' '}
+              <code>ОТСЮДА НАЧИНАТЬ</code> is skipped;
             </li>
             <li>
-              строки с <code>*</code>, <code>-</code> или <code>A.</code> под вопросом становятся вариантами ответа;
+              lines starting with <code>*</code>, <code>-</code> or <code>A.</code> under a question become answer options;
             </li>
             <li>
-              <code>Open-ended question.</code> под вопросом делает его открытым;
+              <code>Open-ended question.</code> under a question makes it a free-text question;
             </li>
-            <li>если на странице есть «will be timed», следующая страница будет с таймером;</li>
-            <li>короткая первая строка со строчной буквы считается служебной меткой и участнику не показывается.</li>
+            <li>if a page contains “will be timed”, the next page is timed;</li>
+            <li>a short first line starting with a lowercase letter is a service label and is not shown to participants.</li>
           </ul>
-          <p>После импорта всё можно поправить в конструкторе.</p>
+          <p>You can adjust everything in the builder after importing.</p>
         </div>
       </div>
     </Modal>
   );
 }
 
-export function plural(n: number, one: string, few: string, many: string): string {
-  const m10 = n % 10;
-  const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return one;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-  return many;
+export function plural(n: number, one: string, _few: string, many: string): string {
+  return n === 1 ? one : many;
 }

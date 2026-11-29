@@ -307,14 +307,14 @@ export function Runner({ formId, title, content, preview = false, onExitPreview 
 
   const previewBar = preview && (
     <div className="preview-bar" role="status">
-      <span>Предпросмотр: ответы не сохраняются</span>
+      <span>Preview: responses are not saved</span>
       <span className="preview-actions">
         <button type="button" className="btn btn-ghost btn-sm" onClick={restartPreview}>
-          Начать заново
+          Start over
         </button>
         {onExitPreview && (
           <button type="button" className="btn btn-secondary btn-sm" onClick={onExitPreview}>
-            Закрыть
+            Close
           </button>
         )}
       </span>

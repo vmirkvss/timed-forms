@@ -4,7 +4,7 @@ import type { Block, BlockType, FormContent, Lang, Page } from './types';
 export function newPage(n: number): Page {
   return {
     id: shortId(),
-    label: `Страница ${n}`,
+    label: `Page ${n}`,
     group: '',
     timed: false,
     showTimer: false,
@@ -17,7 +17,7 @@ export function newBlock(type: BlockType): Block {
   const id = shortId();
   switch (type) {
     case 'heading':
-      return { id, type, text: 'Заголовок' };
+      return { id, type, text: 'Heading' };
     case 'text':
       return { id, type, text: '' };
     case 'single':
@@ -29,8 +29,8 @@ export function newBlock(type: BlockType): Block {
         required: true,
         other: false,
         options: [
-          { id: shortId(), label: 'Вариант 1' },
-          { id: shortId(), label: 'Вариант 2' },
+          { id: shortId(), label: 'Option 1' },
+          { id: shortId(), label: 'Option 2' },
         ],
       };
     case 'short':

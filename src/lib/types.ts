@@ -45,7 +45,7 @@ export interface Page {
   id: string;
   /** Internal label, never shown to participants. Used in stats and CSV. */
   label: string;
-  /** Group for comparisons, e.g. "Чтение вслух". */
+  /** Group for comparisons, e.g. "Reading aloud". */
   group: string;
   /** Measure time spent on this page. */
   timed: boolean;

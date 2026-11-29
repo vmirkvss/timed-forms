@@ -26,12 +26,12 @@ interface Draft {
 }
 
 const BLOCK_NAMES: Record<BlockType, string> = {
-  heading: 'Заголовок',
-  text: 'Текст',
-  single: 'Один вариант',
-  multi: 'Несколько вариантов',
-  short: 'Короткий ответ',
-  long: 'Длинный ответ',
+  heading: 'Heading',
+  text: 'Text',
+  single: 'Single choice',
+  multi: 'Multiple choice',
+  short: 'Short answer',
+  long: 'Long answer',
 };
 
 export function Builder({ formId }: { formId: string }) {
@@ -85,7 +85,7 @@ export function Builder({ formId }: { formId: string }) {
     pendingRef.current = false;
     setSaveState('saving');
     try {
-      await saveForm(formId, d.title.trim() || 'Без названия', d.content, d.keys);
+      await saveForm(formId, d.title.trim() || 'Untitled', d.content, d.keys);
       savingRef.current = false;
       if (pendingRef.current || draftRef.current !== d) {
         return flush();
@@ -187,9 +187,9 @@ export function Builder({ formId }: { formId: string }) {
     if (page.blocks.length === 0) doRemove();
     else
       confirm({
-        title: 'Удалить страницу?',
-        text: `Страница «${page.label}» и все её блоки будут удалены.`,
-        action: 'Удалить',
+        title: 'Delete page?',
+        text: `Page “${page.label}” and all its blocks will be deleted.`,
+        action: 'Delete',
         danger: true,
         run: doRemove,
       });
@@ -197,7 +197,7 @@ export function Builder({ formId }: { formId: string }) {
 
   const duplicatePage = (page: Page) => {
     const blocks = page.blocks.map(cloneBlock);
-    const copy: Page = { ...page, id: shortId(), label: `${page.label} (копия)`, blocks };
+    const copy: Page = { ...page, id: shortId(), label: `${page.label} (copy)`, blocks };
     setPages((ps) => {
       const i = ps.findIndex((p) => p.id === page.id);
       const next = ps.slice();
@@ -236,11 +236,11 @@ export function Builder({ formId }: { formId: string }) {
     <div className="builder">
       <div className="builder-bar">
         <a className="btn btn-ghost btn-sm" href="#/">
-          ← Формы
+          ← Forms
         </a>
         <input
           className="title-input"
-          aria-label="Название формы"
+          aria-label="Form title"
           value={draft.title}
           maxLength={300}
           onChange={(e) => change((d) => ({ ...d, title: e.target.value }))}
@@ -250,13 +250,13 @@ export function Builder({ formId }: { formId: string }) {
           <button type="button" className="btn btn-secondary btn-sm" onClick={async () => {
             if (await saveNow()) navigate(`/forms/${formId}/preview`);
           }}>
-            Предпросмотр
+            Preview
           </button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShareOpen(true)}>
-            Доступ
+            Share
           </button>
           <a className="btn btn-secondary btn-sm" href={`#/forms/${formId}/responses`}>
-            Ответы{responses > 0 ? ` · ${responses}` : ''}
+            Responses{responses > 0 ? ` · ${responses}` : ''}
           </a>
           <button
             type="button"
@@ -264,17 +264,17 @@ export function Builder({ formId }: { formId: string }) {
             disabled={pubBusy}
             onClick={togglePublished}
           >
-            {published ? 'Закрыть приём ответов' : 'Опубликовать'}
+            {published ? 'Stop accepting responses' : 'Publish'}
           </button>
         </div>
       </div>
 
       {saveState === 'error' && saveError && (
-        <div className="banner banner-danger">Не удалось сохранить: {saveError}</div>
+        <div className="banner banner-danger">Could not save: {saveError}</div>
       )}
       {published && (
         <div className="banner banner-info">
-          <span>Ссылка для участников:</span>
+          <span>Participant link:</span>
           <code className="link-code">{link}</code>
           <button
             type="button"
@@ -284,19 +284,19 @@ export function Builder({ formId }: { formId: string }) {
               setTimeout(() => setCopied(false), 1600);
             }}
           >
-            {copied ? 'Скопировано' : 'Скопировать'}
+            {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
       )}
       {responses > 0 && (
         <div className="banner banner-warn">
-          У формы уже есть ответы ({responses}). Удаление страниц, вопросов и вариантов изменит статистику по ним.
+          This form already has responses ({responses}). Deleting pages, questions or options will change their statistics.
         </div>
       )}
       {unconfirmed > 0 && (
         <div className="banner banner-warn">
-          Правильные ответы не подтверждены у {unconfirmed} {unconfirmed === 1 ? 'вопроса' : 'вопросов'}. Проверьте их
-          и отметьте «Ключ подтверждён».
+          Answer keys are not confirmed for {unconfirmed} {unconfirmed === 1 ? 'question' : 'questions'}. Check them
+          and turn on “Key confirmed”.
         </div>
       )}
 
@@ -342,12 +342,12 @@ function SaveIndicator({ state, onRetry }: { state: SaveState; onRetry: () => vo
   if (state === 'error')
     return (
       <button type="button" className="save-state is-error" onClick={onRetry}>
-        Не сохранено · повторить
+        Not saved · retry
       </button>
     );
   return (
     <span className={'save-state' + (state === 'saved' ? ' is-saved' : '')} aria-live="polite">
-      {state === 'saved' ? 'Сохранено' : 'Сохранение…'}
+      {state === 'saved' ? 'Saved' : 'Saving…'}
     </span>
   );
 }
@@ -367,19 +367,19 @@ function PageList({
 }) {
   const dnd = useReorder(onMove);
   return (
-    <nav className="page-list" aria-label="Страницы">
+    <nav className="page-list" aria-label="Pages">
       <button
         type="button"
         className={'page-item page-item-settings' + (sel === 'settings' ? ' is-active' : '')}
         onClick={() => onSelect('settings')}
       >
-        Настройки формы
+        Form settings
       </button>
-      <div className="page-list-label muted small">Страницы</div>
+      <div className="page-list-label muted small">Pages</div>
       <ol className="page-items">
         {pages.map((p, i) => (
           <li key={p.id} {...dnd.item(i)} className="page-li">
-            <span className="drag-handle" {...dnd.handle(i)} title="Перетащите, чтобы изменить порядок" aria-hidden="true" />
+            <span className="drag-handle" {...dnd.handle(i)} title="Drag to reorder" aria-hidden="true" />
             <button
               type="button"
               className={'page-item' + (sel === p.id ? ' is-active' : '')}
@@ -388,10 +388,10 @@ function PageList({
             >
               <span className="page-num">{i + 1}</span>
               <span className="page-item-text">
-                <span className="page-item-label">{p.label || `Страница ${i + 1}`}</span>
+                <span className="page-item-label">{p.label || `Page ${i + 1}`}</span>
                 {(p.timed || p.group) && (
                   <span className="page-item-tags">
-                    {p.timed && <span className="tag tag-accent">таймер</span>}
+                    {p.timed && <span className="tag tag-accent">timer</span>}
                     {p.group && <span className="tag">{p.group}</span>}
                   </span>
                 )}
@@ -401,7 +401,7 @@ function PageList({
         ))}
       </ol>
       <button type="button" className="btn btn-secondary btn-sm btn-block" onClick={onAdd}>
-        Добавить страницу
+        Add page
       </button>
     </nav>
   );
@@ -410,40 +410,40 @@ function PageList({
 function FormSettings({ content, onChange }: { content: FormContent; onChange: (p: Partial<FormContent>) => void }) {
   return (
     <div className="panel stack-lg">
-      <h2 className="h2">Настройки формы</h2>
+      <h2 className="h2">Form settings</h2>
       <label className="field">
-        <span className="field-label">Описание</span>
-        <span className="field-hint">Показывается участнику над первой страницей. Можно оставить пустым.</span>
+        <span className="field-label">Description</span>
+        <span className="field-hint">Shown to participants above the first page. Can be left empty.</span>
         <AutoTextarea value={content.description} onChange={(v) => onChange({ description: v })} minRows={2} />
       </label>
       <div className="field">
-        <span className="field-label">Язык кнопок и подсказок для участника</span>
+        <span className="field-label">Language of buttons and hints for participants</span>
         <div className="segmented" role="radiogroup">
           {(['en', 'ru'] as const).map((l) => (
             <label key={l} className={'segment' + (content.lang === l ? ' is-on' : '')}>
               <input type="radio" name="lang" checked={content.lang === l} onChange={() => onChange({ lang: l })} />
-              {l === 'en' ? 'English' : 'Русский'}
+              {l === 'en' ? 'English' : 'Russian'}
             </label>
           ))}
         </div>
       </div>
       <label className="field">
-        <span className="field-label">Сообщение после отправки</span>
+        <span className="field-label">Message after submission</span>
         <AutoTextarea value={content.endMessage} onChange={(v) => onChange({ endMessage: v })} minRows={2} />
       </label>
       <label className="field">
-        <span className="field-label">Сообщение при отказе от участия</span>
+        <span className="field-label">Message when someone declines</span>
         <span className="field-hint">
-          Показывается, если участник выбрал вариант с отметкой «Завершает форму». Ответы такого участника не
-          сохраняются, учитывается только сам факт отказа.
+          Shown when a participant picks an option marked “Ends form”. Their answers are not stored; only the fact
+          of declining is counted.
         </span>
         <AutoTextarea value={content.declineMessage} onChange={(v) => onChange({ declineMessage: v })} minRows={2} />
       </label>
       <Toggle
         checked={content.allowMultiple}
         onChange={(v) => onChange({ allowMultiple: v })}
-        label="Разрешить проходить форму повторно с одного устройства"
-        hint="По умолчанию после отправки форма на этом устройстве показывает «Вы уже прошли эту форму»."
+        label="Allow filling in the form again on the same device"
+        hint="By default, after submitting, the form shows “You have already completed this form” on that device."
       />
     </div>
   );
@@ -498,31 +498,31 @@ function PageEditor({
     <div className="stack-lg">
       <div className="panel">
         <div className="panel-head">
-          <h2 className="h2">Страница {index + 1}</h2>
+          <h2 className="h2">Page {index + 1}</h2>
           <div className="row gap-4">
-            <button type="button" className="btn btn-ghost btn-sm" disabled={index === 0} onClick={() => onMove(-1)} aria-label="Переместить страницу выше">
-              Выше
+            <button type="button" className="btn btn-ghost btn-sm" disabled={index === 0} onClick={() => onMove(-1)} aria-label="Move page up">
+              Up
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" disabled={index === total - 1} onClick={() => onMove(1)} aria-label="Переместить страницу ниже">
-              Ниже
+            <button type="button" className="btn btn-ghost btn-sm" disabled={index === total - 1} onClick={() => onMove(1)} aria-label="Move page down">
+              Down
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={onDuplicate}>
-              Дублировать
+              Duplicate
             </button>
             <button type="button" className="btn btn-ghost btn-sm text-danger" disabled={total <= 1} onClick={onRemove}>
-              Удалить
+              Delete
             </button>
           </div>
         </div>
         <div className="grid-2">
           <label className="field">
-            <span className="field-label">Метка страницы</span>
-            <span className="field-hint">Видна только вам: в статистике и в CSV.</span>
+            <span className="field-label">Page label</span>
+            <span className="field-hint">Only you see it: in statistics and in the CSV.</span>
             <input className="input" value={page.label} maxLength={80} onChange={(e) => onPatch({ label: e.target.value })} />
           </label>
           <label className="field">
-            <span className="field-label">Группа</span>
-            <span className="field-hint">Например, «Чтение вслух». Группы сравниваются в статистике.</span>
+            <span className="field-label">Group</span>
+            <span className="field-hint">For example, “Reading aloud”. Groups are compared in statistics.</span>
             <input
               className="input"
               value={page.group}
@@ -541,37 +541,37 @@ function PageEditor({
           <Toggle
             checked={page.timed}
             onChange={(v) => onPatch({ timed: v, noReturn: v ? true : page.noReturn, showTimer: v ? page.showTimer : false })}
-            label="Засекать время на этой странице"
-            hint="Секундомер запускается, когда страница появилась на экране, и останавливается при нажатии «Далее»."
+            label="Time this page"
+            hint="The stopwatch starts when the page appears on screen and stops when the participant presses “Next”."
           />
           <Toggle
             checked={page.showTimer}
             disabled={!page.timed}
             onChange={(v) => onPatch({ showTimer: v })}
-            label="Показывать участнику секундомер"
-            hint="Обычно выключено: видимый таймер подгоняет участника."
+            label="Show the stopwatch to the participant"
+            hint="Usually off: a visible timer rushes participants."
           />
           <Toggle
             checked={page.noReturn}
             onChange={(v) => onPatch({ noReturn: v })}
-            label="Нельзя вернуться на эту страницу после перехода дальше"
-            hint="Нужно, чтобы на странице с вопросами нельзя было вернуться к тексту."
+            label="No coming back to this page after moving on"
+            hint="Keeps participants from going back to the text from the questions page."
           />
         </div>
       </div>
 
-      {blocks.length === 0 && <p className="muted center">На странице пока нет блоков.</p>}
+      {blocks.length === 0 && <p className="muted center">This page has no blocks yet.</p>}
 
       <ol className="blocks">
         {blocks.map((b, i) => (
           <li key={b.id} className="block-card" {...dnd.item(i)}>
             <div className="block-head">
-              <span className="drag-handle" {...dnd.handle(i)} title="Перетащите, чтобы изменить порядок" aria-hidden="true" />
+              <span className="drag-handle" {...dnd.handle(i)} title="Drag to reorder" aria-hidden="true" />
               <span className="block-type">{BLOCK_NAMES[b.type]}</span>
               {(b.type === 'single' || b.type === 'multi') && (
                 <select
                   className="select select-sm"
-                  aria-label="Тип вопроса"
+                  aria-label="Question type"
                   value={b.type}
                   onChange={(e) => {
                     const type = e.target.value as 'single' | 'multi';
@@ -580,33 +580,33 @@ function PageEditor({
                       onKeys((k) => (k[b.id]?.correct.length > 1 ? { ...k, [b.id]: { ...k[b.id], correct: k[b.id].correct.slice(0, 1) } } : k));
                   }}
                 >
-                  <option value="single">Один вариант</option>
-                  <option value="multi">Несколько вариантов</option>
+                  <option value="single">Single choice</option>
+                  <option value="multi">Multiple choice</option>
                 </select>
               )}
               {(b.type === 'short' || b.type === 'long') && (
                 <select
                   className="select select-sm"
-                  aria-label="Тип вопроса"
+                  aria-label="Question type"
                   value={b.type}
                   onChange={(e) => updateBlock(b.id, { ...b, type: e.target.value as 'short' | 'long' })}
                 >
-                  <option value="short">Короткий ответ</option>
-                  <option value="long">Длинный ответ</option>
+                  <option value="short">Short answer</option>
+                  <option value="long">Long answer</option>
                 </select>
               )}
               <span className="grow" />
-              <button type="button" className="icon-btn" disabled={i === 0} onClick={() => setBlocks(move(blocks, i, i - 1))} aria-label="Переместить блок выше" title="Выше">
+              <button type="button" className="icon-btn" disabled={i === 0} onClick={() => setBlocks(move(blocks, i, i - 1))} aria-label="Move block up" title="Up">
                 ↑
               </button>
-              <button type="button" className="icon-btn" disabled={i === blocks.length - 1} onClick={() => setBlocks(move(blocks, i, i + 1))} aria-label="Переместить блок ниже" title="Ниже">
+              <button type="button" className="icon-btn" disabled={i === blocks.length - 1} onClick={() => setBlocks(move(blocks, i, i + 1))} aria-label="Move block down" title="Down">
                 ↓
               </button>
               <button
                 type="button"
                 className="icon-btn"
-                aria-label="Дублировать блок"
-                title="Дублировать"
+                aria-label="Duplicate block"
+                title="Duplicate"
                 onClick={() => {
                   const copy = cloneBlock(b);
                   const next = blocks.slice();
@@ -616,7 +616,7 @@ function PageEditor({
               >
                 ⧉
               </button>
-              <button type="button" className="icon-btn icon-danger" aria-label="Удалить блок" title="Удалить" onClick={() => removeBlock(b)}>
+              <button type="button" className="icon-btn icon-danger" aria-label="Delete block" title="Delete" onClick={() => removeBlock(b)}>
                 ×
               </button>
             </div>
@@ -625,8 +625,8 @@ function PageEditor({
         ))}
       </ol>
 
-      <div className="add-blocks" aria-label="Добавить блок">
-        <span className="muted small">Добавить:</span>
+      <div className="add-blocks" aria-label="Add block">
+        <span className="muted small">Add:</span>
         {(Object.keys(BLOCK_NAMES) as BlockType[]).map((t) => (
           <button key={t} type="button" className="btn btn-secondary btn-sm" onClick={() => addBlock(t)}>
             {BLOCK_NAMES[t]}
@@ -655,7 +655,7 @@ function BlockEditor({
       return (
         <input
           className="input input-heading"
-          aria-label="Текст заголовка"
+          aria-label="Heading text"
           autoFocus={autoFocus}
           value={block.text}
           onChange={(e) => onChange({ ...block, text: e.target.value })}
@@ -664,10 +664,10 @@ function BlockEditor({
     case 'text':
       return (
         <AutoTextarea
-          ariaLabel="Текст"
+          ariaLabel="Text"
           autoFocus={autoFocus}
           value={block.text}
-          placeholder="Текст для участника. Пустая строка разделяет абзацы."
+          placeholder="Text for participants. An empty line separates paragraphs."
           minRows={3}
           className="reading-edit"
           onChange={(v) => onChange({ ...block, text: v })}
@@ -679,13 +679,13 @@ function BlockEditor({
         <div className="stack">
           <input
             className="input"
-            aria-label="Вопрос"
-            placeholder="Вопрос"
+            aria-label="Question"
+            placeholder="Question"
             autoFocus={autoFocus}
             value={block.title}
             onChange={(e) => onChange({ ...block, title: e.target.value })}
           />
-          <Toggle checked={block.required} onChange={(v) => onChange({ ...block, required: v })} label="Обязательный" />
+          <Toggle checked={block.required} onChange={(v) => onChange({ ...block, required: v })} label="Required" />
         </div>
       );
     case 'single':
@@ -729,23 +729,23 @@ function ChoiceEditor({
     <div className="stack">
       <input
         className="input"
-        aria-label="Вопрос"
-        placeholder="Вопрос"
+        aria-label="Question"
+        placeholder="Question"
         autoFocus={autoFocus}
         value={block.title}
         onChange={(e) => onChange({ ...block, title: e.target.value })}
       />
       <div className="options">
         <div className="options-head muted small">
-          <span>Варианты</span>
-          <span>Правильный</span>
+          <span>Options</span>
+          <span>Correct</span>
         </div>
         {block.options.map((o, i) => (
           <div key={o.id} className="option-row">
             <span className={'option-mark' + (multi ? ' is-square' : '')} aria-hidden="true" />
             <input
               className="input input-sm"
-              aria-label={`Вариант ${i + 1}`}
+              aria-label={`Option ${i + 1}`}
               value={o.label}
               autoFocus={newOptFocus === o.id}
               onChange={(e) =>
@@ -763,7 +763,7 @@ function ChoiceEditor({
               }}
             />
             {!multi && (
-              <label className="mini-check" title="Если участник выберет этот вариант, форма завершится">
+              <label className="mini-check" title="If a participant picks this option, the form ends">
                 <input
                   type="checkbox"
                   checked={!!o.endsForm}
@@ -774,17 +774,17 @@ function ChoiceEditor({
                     })
                   }
                 />
-                <span>Завершает форму</span>
+                <span>Ends form</span>
               </label>
             )}
-            <label className="mini-check mini-check-key" title="Правильный ответ">
+            <label className="mini-check mini-check-key" title="Correct answer">
               <input type={multi ? 'checkbox' : 'checkbox'} checked={correct.includes(o.id)} onChange={() => toggleCorrect(o.id)} />
-              <span className="sr-only">Правильный</span>
+              <span className="sr-only">Correct</span>
             </label>
             <button
               type="button"
               className="icon-btn icon-danger"
-              aria-label={`Удалить вариант ${i + 1}`}
+              aria-label={`Delete option ${i + 1}`}
               disabled={block.options.length <= 1}
               onClick={() => {
                 onChange({ ...block, options: block.options.filter((x) => x.id !== o.id) });
@@ -807,12 +807,12 @@ function ChoiceEditor({
             <span className={'option-mark' + (multi ? ' is-square' : '')} aria-hidden="true" />
             <input
               className="input input-sm"
-              aria-label="Подпись варианта «Другое»"
+              aria-label="Label of the “Other” option"
               value={block.otherLabel ?? 'Other'}
               onChange={(e) => onChange({ ...block, otherLabel: e.target.value })}
             />
-            <span className="muted small">+ поле для ответа</span>
-            <button type="button" className="icon-btn icon-danger" aria-label="Убрать вариант «Другое»" onClick={() => onChange({ ...block, other: false })}>
+            <span className="muted small">+ answer field</span>
+            <button type="button" className="icon-btn icon-danger" aria-label="Remove the “Other” option" onClick={() => onChange({ ...block, other: false })}>
               ×
             </button>
           </div>
@@ -822,28 +822,28 @@ function ChoiceEditor({
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={() => {
-              const n = { id: shortId(), label: `Вариант ${block.options.length + 1}` };
+              const n = { id: shortId(), label: `Option ${block.options.length + 1}` };
               onChange({ ...block, options: [...block.options, n] });
               setNewOptFocus(n.id);
             }}
           >
-            Добавить вариант
+            Add option
           </button>
           {!block.other && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange({ ...block, other: true, otherLabel: block.otherLabel ?? 'Other (please specify)' })}>
-              Добавить «Другое»
+              Add “Other”
             </button>
           )}
         </div>
       </div>
       <div className="row gap-16 wrap">
-        <Toggle checked={block.required} onChange={(v) => onChange({ ...block, required: v })} label="Обязательный" />
+        <Toggle checked={block.required} onChange={(v) => onChange({ ...block, required: v })} label="Required" />
         {key && key.correct.length > 0 && (
           <Toggle
             checked={key.confirmed}
             onChange={(v) => onKeys((k) => ({ ...k, [block.id]: { ...k[block.id], confirmed: v } }))}
-            label="Ключ подтверждён"
-            hint={key.confirmed ? undefined : 'Правильный ответ проставлен автоматически, проверьте его.'}
+            label="Key confirmed"
+            hint={key.confirmed ? undefined : 'The correct answer was set automatically; please check it.'}
           />
         )}
       </div>

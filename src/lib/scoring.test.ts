@@ -102,7 +102,7 @@ suite('scoring', () => {
     const summaries = rs.map((r) => summarizeResponse(content, keys, r));
     const g = groupStats(content, summaries);
     expect(g).toHaveLength(1);
-    expect(g[0].group).toBe('Чтение вслух');
+    expect(g[0].group).toBe('Reading aloud');
     expect(g[0].readingMs?.mean).toBe(4000);
     expect(g[0].answeringMs?.mean).toBe(3000);
     expect(g[0].accuracy?.mean).toBe(0.75);
@@ -142,5 +142,6 @@ suite('csv', () => {
 
   it('slugs Cyrillic labels', () => {
     expect(slug('Чтение вслух')).toBe('chtenie_vsluh');
+    expect(slug('Reading aloud')).toBe('reading_aloud');
   });
 });
