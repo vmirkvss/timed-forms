@@ -377,9 +377,9 @@ function TextAnswers({
 }
 
 function statusText(r: ResponseRow): string {
-  if (r.status === 'completed') return 'Завершил';
-  if (r.status === 'declined') return 'Отказался';
-  return `Не завершил · стр. ${r.last_page + 1}`;
+  if (r.status === 'completed') return 'Завершено';
+  if (r.status === 'declined') return 'Отказ от участия';
+  return `Не завершено · стр. ${r.last_page + 1}`;
 }
 
 function People({ form, summaries }: { form: FormRow; summaries: ResponseSummary[] }) {
@@ -474,7 +474,7 @@ function ParticipantDetail({
         <div>
           <h1 className="h1 mono">{response.participant_code}</h1>
           <p className="muted">
-            {statusText(response)} · начал {formatDate(response.created_at)} · обновлено {formatDate(response.updated_at)}
+            {statusText(response)} · начало {formatDate(response.created_at)} · обновлено {formatDate(response.updated_at)}
             {s.graded > 0 && (
               <>
                 {' '}

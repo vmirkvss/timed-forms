@@ -4,6 +4,7 @@ import { navigate } from '../router';
 import { defaultContent } from '../lib/defaults';
 import { ErrorBox, formatDate, Modal, useConfirm } from './ui';
 import { htmlToImportText, parseFormText } from '../lib/importer';
+import { useMe } from './session';
 
 export function Dashboard() {
   const [forms, setForms] = useState<FormListItem[] | null>(null);
@@ -11,6 +12,7 @@ export function Dashboard() {
   const [busy, setBusy] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
+  const me = useMe();
 
   const load = useCallback(() => {
     setError('');
@@ -88,6 +90,7 @@ export function Dashboard() {
                     <span className={'chip ' + (f.published ? 'chip-on' : '')}>
                       {f.published ? 'Принимает ответы' : 'Черновик'}
                     </span>
+                    {f.owner_id !== me.id && <span className="chip">Совместный доступ</span>}
                     <span className="muted small">Изменена {formatDate(f.updated_at)}</span>
                   </span>
                 </a>
@@ -104,6 +107,7 @@ export function Dashboard() {
                   >
                     Копия
                   </button>
+                  {f.owner_id === me.id && (
                   <button
                     type="button"
                     className="btn btn-ghost btn-sm text-danger"
@@ -122,6 +126,7 @@ export function Dashboard() {
                   >
                     Удалить
                   </button>
+                  )}
                 </div>
               </li>
             ))}

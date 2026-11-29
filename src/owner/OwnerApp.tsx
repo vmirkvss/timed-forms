@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './api';
+import { changePassword, supabase } from './api';
+import { MeContext } from './session';
+import { Modal } from './ui';
 import { match, navigate } from '../router';
 import { AuthScreen, NewPasswordScreen } from './Auth';
 import { Dashboard } from './Dashboard';
@@ -12,6 +14,7 @@ type AuthState = { kind: 'loading' } | { kind: 'out' } | { kind: 'in'; session: 
 
 export default function OwnerApp({ path }: { path: string }) {
   const [auth, setAuth] = useState<AuthState>({ kind: 'loading' });
+  const [accountOpen, setAccountOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -39,9 +42,15 @@ export default function OwnerApp({ path }: { path: string }) {
   if (auth.kind === 'out') return <AuthScreen />;
 
   const email = auth.session.user.email ?? '';
+  const me = { id: auth.session.user.id, email };
   let m: Record<string, string> | null;
 
-  if ((m = match('/forms/:id/preview', path))) return <PreviewPage key={m.id} formId={m.id} />;
+  if ((m = match('/forms/:id/preview', path)))
+    return (
+      <MeContext.Provider value={me}>
+        <PreviewPage key={m.id} formId={m.id} />
+      </MeContext.Provider>
+    );
 
   let body: ReactNode;
   if ((m = match('/forms/:id/edit', path))) body = <Builder key={m.id} formId={m.id} />;
@@ -51,6 +60,7 @@ export default function OwnerApp({ path }: { path: string }) {
   else body = <Dashboard />;
 
   return (
+    <MeContext.Provider value={me}>
     <div className="app">
       <header className="topbar">
         <a className="brand" href="#/">
@@ -58,14 +68,77 @@ export default function OwnerApp({ path }: { path: string }) {
           Timed Forms
         </a>
         <div className="topbar-right">
-          <span className="muted small topbar-email">{email}</span>
+          <button type="button" className="btn btn-ghost btn-sm topbar-email" onClick={() => setAccountOpen(true)} title="Аккаунт">
+            {email}
+          </button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void supabase.auth.signOut()}>
             Выйти
           </button>
         </div>
       </header>
       {body}
+      <AccountDialog open={accountOpen} onClose={() => setAccountOpen(false)} email={email} />
     </div>
+    </MeContext.Provider>
+  );
+}
+
+function AccountDialog({ open, onClose, email }: { open: boolean; onClose: () => void; email: string }) {
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+
+  const close = () => {
+    setPassword('');
+    setError('');
+    setDone(false);
+    onClose();
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await changePassword(password);
+      setDone(true);
+      setPassword('');
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal open={open} onClose={close} title="Аккаунт">
+      <form className="stack" onSubmit={submit}>
+        <p className="muted small">{email}</p>
+        <label className="field">
+          <span className="field-label">Новый пароль</span>
+          <input
+            className="input"
+            type="password"
+            autoComplete="new-password"
+            minLength={6}
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        {error && <p className="form-error">{error}</p>}
+        {done && <p className="form-info">Пароль изменён.</p>}
+        <div className="row gap-8">
+          <button className="btn btn-primary" type="submit" disabled={busy}>
+            Сменить пароль
+          </button>
+          <button className="btn btn-secondary" type="button" onClick={close}>
+            Закрыть
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 

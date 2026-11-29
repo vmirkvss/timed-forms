@@ -17,6 +17,10 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 function translate(msg: string): string {
   if (/Failed to fetch|NetworkError|network/i.test(msg)) return 'Нет соединения с сервером. Проверьте интернет.';
   if (/JWT|token/i.test(msg)) return 'Сессия истекла. Войдите снова.';
+  if (/form_members|form_access|schema cache/i.test(msg))
+    return 'В базе нет таблиц для совместного доступа. Выполните в Supabase SQL Editor файл supabase/migrations/0003_sharing.sql.';
+  if (/duplicate key|already exists/i.test(msg)) return 'У этого человека уже есть доступ.';
+  if (/forbidden|row-level security/i.test(msg)) return 'Недостаточно прав для этого действия.';
   if (/permission denied/i.test(msg))
     return 'Нет доступа к базе данных. Выполните в Supabase SQL Editor файлы из папки supabase/migrations (см. README).';
   return msg;
@@ -24,6 +28,7 @@ function translate(msg: string): string {
 
 export interface FormListItem {
   id: string;
+  owner_id: string;
   title: string;
   published: boolean;
   created_at: string;
@@ -35,7 +40,7 @@ export async function listForms(): Promise<FormListItem[]> {
   const data = check(
     await supabase
       .from('forms')
-      .select('id,title,published,created_at,updated_at,responses(count)')
+      .select('id,owner_id,title,published,created_at,updated_at,responses(count)')
       .order('updated_at', { ascending: false }),
   ) as Array<Omit<FormListItem, 'responses'> & { responses: Array<{ count: number }> }>;
   return data.map((f) => ({ ...f, responses: f.responses?.[0]?.count ?? 0 }));
@@ -100,4 +105,31 @@ export async function countResponses(formId: string): Promise<number> {
   const res = await supabase.from('responses').select('id', { count: 'exact', head: true }).eq('form_id', formId);
   if (res.error) throw new ApiError(translate(res.error.message));
   return res.count ?? 0;
+}
+
+export interface FormAccess {
+  owner_email: string | null;
+  members: Array<{ email: string; created_at: string; registered: boolean }>;
+}
+
+export async function getAccess(formId: string): Promise<FormAccess> {
+  return check(await supabase.rpc('form_access', { p_form: formId })) as FormAccess;
+}
+
+export async function addMember(formId: string, email: string): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  check(
+    await supabase
+      .from('form_members')
+      .insert({ form_id: formId, email: email.trim().toLowerCase(), added_by: data.session?.user.id }),
+  );
+}
+
+export async function removeMember(formId: string, email: string): Promise<void> {
+  check(await supabase.from('form_members').delete().eq('form_id', formId).eq('email', email));
+}
+
+export async function changePassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw new ApiError(/should be/i.test(error.message) ? 'Пароль слишком короткий: минимум 6 символов.' : /different/i.test(error.message) ? 'Новый пароль должен отличаться от старого.' : translate(error.message));
 }

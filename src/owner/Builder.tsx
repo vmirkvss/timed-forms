@@ -15,6 +15,7 @@ import {
 import { move, useReorder } from './reorder';
 import { copyText, ErrorBox, Toggle, useConfirm } from './ui';
 import { navigate } from '../router';
+import { ShareDialog } from './ShareDialog';
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
 
@@ -43,6 +44,7 @@ export function Builder({ formId }: { formId: string }) {
   const [responses, setResponses] = useState(0);
   const [copied, setCopied] = useState(false);
   const [pubBusy, setPubBusy] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
 
   const draftRef = useRef<Draft | null>(null);
@@ -250,6 +252,9 @@ export function Builder({ formId }: { formId: string }) {
           }}>
             Предпросмотр
           </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShareOpen(true)}>
+            Доступ
+          </button>
           <a className="btn btn-secondary btn-sm" href={`#/forms/${formId}/responses`}>
             Ответы{responses > 0 ? ` · ${responses}` : ''}
           </a>
@@ -328,6 +333,7 @@ export function Builder({ formId }: { formId: string }) {
         </section>
       </div>
       {confirmDialog}
+      <ShareDialog open={shareOpen} onClose={() => setShareOpen(false)} formId={formId} title={draft.title} />
     </div>
   );
 }
